@@ -86,8 +86,8 @@ class AudioPlayerEmitter: RCTEventEmitter {
   private var recorder: AVAudioRecorder?
   private var recordSettings: [String: Any] = [
     AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-    AVSampleRateKey: 44100,
-    AVNumberOfChannelsKey: 1,
+    AVSampleRateKey: 16000,
+    AVNumberOfChannelsKey: 2,
     AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
   ]
   
@@ -314,7 +314,7 @@ class AudioPlayerEmitter: RCTEventEmitter {
   @objc public func setupRecord(
     type: String,
     rate: NSNumber,
-    channels: NSNumber = 1,
+    channels: NSNumber = 2,
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {

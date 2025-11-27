@@ -1,5 +1,9 @@
 import { NativeEventEmitter, NativeModules } from 'react-native';
-import RecorderPlayer, { type EnableCategory, type EnableMode, type EnableOptions } from './NativeRecorderPlayer';
+import RecorderPlayer, {
+  type EnableCategory,
+  type EnableMode,
+  type EnableOptions,
+} from './NativeRecorderPlayer';
 
 // @ts-expect-error
 const isTurboModuleEnabled = global.__turboModuleProxy != null;
@@ -27,9 +31,7 @@ export class RNRecorderPlayer {
   isPlaying = false;
   isRecording = false;
 
-  constructor() {
-
-  }
+  constructor() {}
 
   // ...existing code...
   async setupBgm(file: string, loop: boolean = true, local: boolean = false) {
@@ -53,7 +55,7 @@ export class RNRecorderPlayer {
 
   async startRecord() {
     this.isRecording = true;
-    return RecorderPlayer.startRecording("recorder_audio.m4a");
+    return RecorderPlayer.startRecording('recorder_audio.m4a');
   }
 
   async stopRecord() {
@@ -89,17 +91,23 @@ export class RNRecorderPlayer {
   }
 
   addPlaybackStatusListener(callback: (event: PlaybackStatusEvent) => void) {
-    return RecorderPlayerEmitter.addListener('onPlaybackStatusChange', callback as any);
+    return RecorderPlayerEmitter.addListener(
+      'onPlaybackStatusChange',
+      callback as any
+    );
   }
 
   addRecordStatusListener(callback: (event: RecordStatusEvent) => void) {
-    return RecorderPlayerEmitter.addListener('onRecordStatusChange', callback as any);
+    return RecorderPlayerEmitter.addListener(
+      'onRecordStatusChange',
+      callback as any
+    );
   }
 
   async setCategory(
     category: EnableCategory,
     mode: EnableMode,
-    options: EnableOptions[],
+    options: EnableOptions[]
   ) {
     return RecorderPlayer.setCategory(category, mode, options);
   }

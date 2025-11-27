@@ -7,27 +7,25 @@ export type EnableCategory =
   | 'playback'
   | 'record'
   | 'soloAmbient';
-export type EnableMode = 
-  'default'|
-  'gameChat'|
-  'measurement'|
-  'moviePlayback'|
-  'spokenAudio'|
-  'videoChat'|
-  'videoRecording'|
-  'voiceChat'|
-  'voicePrompt'
-;
-export type EnableOptions = 
-  'allowAirPlay'|
-  'allowBluetooth'|
-  'allowBluetoothA2DP'| 
-  'defaultToSpeaker'|
-  'duckOthers'|
-  'interruptSpokenAudioAndMixWithOthers'|
-  'mixWithOthers'|
-  'overrideMutedMicrophoneInterruption'
-;
+export type EnableMode =
+  | 'default'
+  | 'gameChat'
+  | 'measurement'
+  | 'moviePlayback'
+  | 'spokenAudio'
+  | 'videoChat'
+  | 'videoRecording'
+  | 'voiceChat'
+  | 'voicePrompt';
+export type EnableOptions =
+  | 'allowAirPlay'
+  | 'allowBluetooth'
+  | 'allowBluetoothA2DP'
+  | 'defaultToSpeaker'
+  | 'duckOthers'
+  | 'interruptSpokenAudioAndMixWithOthers'
+  | 'mixWithOthers'
+  | 'overrideMutedMicrophoneInterruption';
 
 export interface Spec extends TurboModule {
   // bgm 方法
@@ -43,14 +41,10 @@ export interface Spec extends TurboModule {
   // 录音方法
   checkRecordPermission(): Promise<string>;
   requestRecordPermission(): Promise<boolean>;
-  startRecording(filename: string | null): Promise<void>;
+  startRecording(filename: string | null): Promise<string | null>;
   stopRecording(): Promise<string | null>;
   // 设置音频类别
-  setCategory(
-    category: string,
-    mode: string,
-    options: string[],
-  ): Promise<void>;
+  setCategory(category: string, mode: string, options: string[]): Promise<void>;
   setActive(active: boolean, notifyOthers: boolean): Promise<void>;
 }
 

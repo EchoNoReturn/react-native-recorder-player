@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { RNRecorderPlayer } from 'react-native-recorder-player';
 
 export default function App() {
   const recorderPlayer = new RNRecorderPlayer();
+  const [recordingPath, setRecordingPath] = useState('');
 
   useEffect(() => {
     // 检查录音权限
@@ -43,7 +44,9 @@ export default function App() {
     });
 
     try {
-      recorderPlayer.setupBgm('app_bg_music.wav', true, true).catch(console.error);
+      recorderPlayer
+        .setupBgm('app_bg_music.wav', true, true)
+        .catch(console.error);
     } catch (error) {
       console.error(error);
     }
@@ -52,52 +55,111 @@ export default function App() {
       playbackSub.remove();
       recordSub.remove();
     };
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.btn} onPress={() => {
-        recorderPlayer.playBgm().catch(console.error);
-      }}>播放背景音乐</Text>
-      <Text style={[styles.btn, {backgroundColor: '#eb971aff'}]} onPress={() => {
-        recorderPlayer.pauseBgm();
-      }}>
+      <Text
+        style={styles.btn}
+        onPress={() => {
+          recorderPlayer.playBgm().catch(console.error);
+        }}
+      >
+        播放背景音乐
+      </Text>
+      <Text
+        style={[styles.btn, styles.bg_origin_red]}
+        onPress={() => {
+          recorderPlayer.pauseBgm();
+        }}
+      >
         暂停背景音乐
       </Text>
-      <Text style={[styles.btn, {backgroundColor: 'yellow'}]} onPress={() => {
-        recorderPlayer.setupPlay('https://yodeb-dev.oss-cn-shanghai.aliyuncs.com/audio.wav').catch(console.error);
-      }}>
+      <Text
+        style={[styles.btn, styles.bg_yellow]}
+        onPress={() => {
+          recorderPlayer
+            .setupPlay(
+              'https://yodeb-dev.oss-cn-shanghai.aliyuncs.com/audio.wav'
+            )
+            .catch(console.error);
+        }}
+      >
         初始化其他音频
       </Text>
-      <Text style={[styles.btn, {backgroundColor: 'green'}]} onPress={() => {
-        recorderPlayer.play().catch(console.error);
-      }}>
+      <Text
+        style={[styles.btn, styles.bg_green]}
+        onPress={() => {
+          recorderPlayer.play().catch(console.error);
+        }}
+      >
         播放其他音频
       </Text>
-      <Text style={styles.btn} onPress={() => {
-        recorderPlayer.pause(true).catch(console.error);
-      }}>
+      <Text
+        style={styles.btn}
+        onPress={() => {
+          recorderPlayer.pause(true).catch(console.error);
+        }}
+      >
         暂停其他音频
       </Text>
-      <Text style={[styles.btn, {backgroundColor: '#ff373779'}]} onPress={async () => {
-        await recorderPlayer.setCategory(
-          'playAndRecord',
-          'default',
-          []
-        ).catch(console.error);
-        await recorderPlayer.startRecord().catch(console.error);
-      }}>
+      <Text
+        style={[styles.btn, styles.bg_red_little]}
+        onPress={async () => {
+          await recorderPlayer
+            .setCategory('playAndRecord', 'default', [])
+            .catch(console.error);
+          const path = await recorderPlayer.startRecord().catch(console.error);
+          setRecordingPath(path ?? '');
+        }}
+      >
         开始录音
       </Text>
-      <Text style={styles.btn} onPress={async () => {
-        await recorderPlayer.stopRecord().catch(console.error);
-        await recorderPlayer.setActive(false, true).catch(console.error).then(async () => {
-          await recorderPlayer.pauseBgm().catch(console.error);
-          recorderPlayer.playBgm().catch(console.error);
-        });
-      }}>
+      <Text
+        style={styles.btn}
+        onPress={async () => {
+          await recorderPlayer.stopRecord().catch(console.error);
+          await recorderPlayer
+            .setActive(false, true)
+            .catch(console.error)
+            .then(async () => {
+              await recorderPlayer.pauseBgm().catch(console.error);
+              recorderPlayer.playBgm().catch(console.error);
+            });
+        }}
+      >
         停止录音
       </Text>
+      {recordingPath ? <Text>录音文件路径: {recordingPath}</Text> : null}
+      {recordingPath ? (
+        <>
+          <Text
+            style={styles.btn}
+            onPress={async () => {
+              await recorderPlayer.setActive(false, true).catch(console.error);
+              await recorderPlayer
+                .setCategory('playback', 'default', [])
+                .catch(console.error);
+              await recorderPlayer.setActive(true, false).catch(console.error);
+              await recorderPlayer
+                .setupPlay(recordingPath)
+                .catch(console.error);
+              recorderPlayer.play().catch(console.error);
+            }}
+          >
+            播放录音结果
+          </Text>
+          <Text
+            style={styles.btn}
+            onPress={async () => {
+              recorderPlayer.pause(true).catch(console.error);
+            }}
+          >
+            ⏸ 暂停播放录音结果
+          </Text>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -115,5 +177,17 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: '#ddd',
     borderRadius: 5,
-  }
+  },
+  bg_yellow: {
+    backgroundColor: 'yellow',
+  },
+  bg_origin_red: {
+    backgroundColor: '#eb971aff',
+  },
+  bg_green: {
+    backgroundColor: 'green',
+  },
+  bg_red_little: {
+    backgroundColor: '#f7353588',
+  },
 });
